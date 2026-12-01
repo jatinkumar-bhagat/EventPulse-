@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EventPulse live demo</title>
+<style>
+:root{--bg:#e6eeff;--card:#fff;--ink:#1d1233;--mut:#5a5675;--line:#3b1470;--brand:#2563eb;--hi:#ffe01b;--hi-ink:#3b1470;--red:#c91f31;--amb:#946400;--grn:#0f7a55;--redbg:#fde4e6;--ambbg:#fff1c2;--grnbg:#d9f3e8;--sel:#e8efff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1024;--card:#151d3a;--ink:#eef0ff;--mut:#a9acd0;--line:#8b6bd6;--hi:#ffe01b;--hi-ink:#2a1052;--red:#ff7b87;--amb:#f2b83a;--grn:#4fd6a0;--redbg:#3a1a26;--ambbg:#3a3015;--grnbg:#11352b;--sel:#1d2a5a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1024;--card:#151d3a;--ink:#eef0ff;--mut:#a9acd0;--line:#8b6bd6;--hi:#ffe01b;--hi-ink:#2a1052;--red:#ff7b87;--amb:#f2b83a;--grn:#4fd6a0;--redbg:#3a1a26;--ambbg:#3a3015;--grnbg:#11352b;--sel:#1d2a5a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+.top{background:var(--hi);color:var(--hi-ink);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:6px}
+.top h1{margin:0;font:900 26px/1 Impact,"Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.5px}
+.top small{font-weight:700;font-size:13px;text-align:right}
+nav{display:flex;gap:8px;margin:18px 0 14px}
+nav button{flex:1;padding:11px 6px;font:700 15px inherit;font-family:inherit;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+nav button[aria-current="true"]{background:var(--brand);color:#fff;box-shadow:3px 3px 0 var(--line)}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.card{background:var(--card);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);border-radius:6px;padding:14px;margin-bottom:18px}
+h2{margin:0 0 4px;font-size:19px}
+p.s{margin:0 0 12px;color:var(--mut);font-size:14px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.z{border:3px solid var(--line);border-radius:6px;padding:10px}
+.z b{display:block}
+.z span{font-size:13px;font-weight:700}
+.z.R{background:var(--redbg);color:var(--red)}.z.Y{background:var(--ambbg);color:var(--amb)}.z.G{background:var(--grnbg);color:var(--grn)}
+.z.R b,.z.Y b,.z.G b{color:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-top:2px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.row:first-of-type{border-top:0}
+.row .l b{display:block}.row .l span{font-size:13px;color:var(--mut)}
+.row .r{text-align:right;white-space:nowrap}
+.t{font:700 20px ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.t.R{color:var(--red)}.t.Y{color:var(--amb)}.t.G{color:var(--grn)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;border:2px solid currentColor}
+.pill.R{color:var(--red)}.pill.Y{color:var(--amb)}.pill.G{color:var(--grn)}.pill.B{color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border:3px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:700 15px inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sel);box-shadow:inset 0 0 0 2px var(--brand);}
+.big{width:100%;padding:16px;font:800 18px inherit;font-family:inherit;border:3px solid var(--line);border-radius:6px;background:var(--brand);color:#fff;cursor:pointer;box-shadow:4px 4px 0 var(--line)}
+.big.go{background:var(--grn);color:#fff}
+.big.go.d{color:#04140e}
+.big:disabled{opacity:.45;cursor:not-allowed}
+textarea{width:100%;min-height:70px;margin:12px 0;padding:10px;font:inherit;border:3px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools .chip{font-size:14px;padding:8px 12px}
+.log{font-size:14px;color:var(--mut);margin:0;padding:0;list-style:none}
+.log li{padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 20%,transparent)}
+.log li:first-child{border-top:0}
+.log time{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin-right:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--line);color:#fff;padding:12px 16px;border-radius:6px;font-weight:700;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.task{border:3px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px;background:var(--card)}
+.task.R{border-color:var(--red)}
+.task h3{margin:0 0 2px;font-size:22px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><h1>EventPulse</h1><small>Live demo with sample data<br>nothing here is saved</small></header>
+<nav aria-label="Demo screens">
+<button data-v="report">Report</button><button data-v="command">Command center</button><button data-v="volunteer">Volunteer</button></nav>
+<main id="app"></main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+var ZONES=['Main Stage','Gate 01','Food Court','Library Block','Hostel Gate'];
+var TYPES=[['Medical aid','Critical'],['Fire or smoke','Critical'],['Crowd surge','Critical'],['Power trip','Medium'],['Spill or hazard','Medium'],['Lost person','Low']];
+var SLA=300,nid=1041,lastRep=0,scanZone=null,scanAt=0,selType=null,sent=null,view='command',toastT,inc=[],log=[];
+var $=function(s){return document.querySelector(s)};
+function fmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function clock(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function addLog(m){log.unshift([clock(),m]);log=log.slice(0,8)}
+function toast(m){var t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toastT);toastT=setTimeout(function(){t.className=''},3200)}
+function seed(){var t=Date.now();SLA=300;nid=1041;sent=null;scanZone=null;selType=null;
+inc=[{id:1041,zone:'Main Stage',type:'Medical aid',sev:'Critical',n:1,t:t-198000,st:'Open',note:'Student fainted near the front barricade'},
+{id:1040,zone:'Gate 01',type:'Crowd surge',sev:'Critical',n:2,t:t-420000,st:'Assigned',by:'Volunteer V-07',at:t-225000,note:'Queue pushing at the main entry'},
+{id:1039,zone:'Food Court',type:'Power trip',sev:'Medium',n:1,t:t-900000,st:'Resolved',by:'Volunteer V-03',at:t-770000,rt:t-630000,note:''}];
+nid=1041;log=[[clock(),'Demo started with 3 sample tickets']]}
+function zoneState(z){var a=inc.filter(function(i){return i.zone==z&&i.st!='Resolved'});
+if(a.some(function(i){return i.sev=='Critical'&&(i.st=='Open'||i.st=='Escalated')}))return['R','Critical'];
+return a.length?['Y','Attended']:['G','Clear']}
+function submit(zone,type,note){var sev=TYPES.filter(function(x){return x[0]==type})[0][1];
+var d=inc.filter(function(i){return i.zone==zone&&i.type==type&&i.st!='Resolved'})[0];
+if(d){d.n++;addLog('Repeat '+type.toLowerCase()+' report at '+zone+' merged into #'+d.id+' ('+d.n+' reports)');return{dup:true,i:d}}
+var i={id:++nid,zone:zone,type:type,sev:sev,n:1,t:Date.now(),st:'Open',note:note||''};inc.unshift(i);
+addLog('#'+i.id+' '+sev.toLowerCase()+' '+type.toLowerCase()+' at '+zone+' tagged and sent to the nearest volunteer');return{dup:false,i:i}}
+function slaCell(i){var el=(Date.now()-i.t)/1000;
+if(i.st=='Open'&&i.sev=='Critical'){var l=SLA-el;return'<div class="t '+(l<60?'R':'Y')+'">'+fmt(l)+'</div>'}
+if(i.st=='Escalated')return'<div class="t R">+'+fmt(el-SLA)+'</div>';
+if(i.st=='Assigned')return'<div class="t Y">'+fmt((i.at-i.t)/1000)+'</div>';
+if(i.st=='Resolved')return'<div class="t G">'+fmt((i.rt-i.t)/1000)+'</div>';
+return'<div class="t">–</div>'}
+function pill(i){var c={Open:'R',Escalated:'R',Assigned:'Y',Resolved:'G'}[i.st];if(i.st=='Open'&&i.sev!='Critical')c='B';return'<span class="pill '+c+'">'+i.st+'</span>'}
+function vCommand(){var h='<section class="card"><h2>Zone status</h2><p class="s">Every QR zone, live. Red means a critical alert is waiting for someone.</p><div class="zones">';
+ZONES.forEach(function(z){var s=zoneState(z);h+='<div class="z '+s[0]+'"><b>'+z+'</b><span>'+s[1]+'</span></div>'});
+h+='</div></section><section class="card"><h2>Incidents</h2><p class="s">Critical alerts count down from '+fmt(SLA)+'. If nobody accepts one in time, it escalates to the event head.</p>';
+if(!inc.length)h+='<p>No tickets yet. Send one from the Report screen.</p>';
+inc.forEach(function(i){h+='<div class="row"><div class="l"><b>'+i.zone+'</b><span>#'+i.id+' · '+i.type+(i.n>1?' · '+i.n+' reports':'')+'</span></div><div class="r">'+slaCell(i)+pill(i)+'</div></div>'});
+h+='</section><section class="card"><h2>Try it</h2><p class="s">Speed things up to watch an alert escalate.</p><div class="tools"><button class="chip" data-a="fast">'+(SLA==300?'Use 30-second timer':'Use 5-minute timer')+'</button><button class="chip" data-a="sim">Add random incident</button><button class="chip" data-a="reset">Reset demo</button></div></section>';
+h+='<section class="card"><h2>Activity</h2><ul class="log">'+log.map(function(l){return'<li><time>'+l[0]+'</time>'+esc(l[1])+'</li>'}).join('')+'</ul></section>';return h}
+function vVol(){var o={Escalated:0,Open:1,Assigned:2},a=inc.filter(function(i){return i.st!='Resolved'}).sort(function(x,y){return o[x.st]-o[y.st]});
+var h='<section class="card"><h2>Your tasks</h2><p class="s">You are Volunteer V-12. Tap once to accept, tap once to finish.</p></section>';
+if(!a.length)return h+'<section class="card"><p>No active tasks. New alerts show up here the moment they’re reported.</p></section>';
+a.forEach(function(i){var late=i.st=='Escalated';
+h+='<div class="task '+(i.sev=='Critical'&&i.st!='Assigned'?'R':'')+'"><h3>'+i.zone+'</h3><div>'+i.type+' '+pill(i)+'</div>'+(i.note?'<p class="s" style="margin:8px 0 0">“'+esc(i.note)+'”</p>':'')+
+'<div style="margin:10px 0">'+(i.st=='Assigned'?'Accepted by '+esc(i.by):late?'Overdue. The event head has been alerted.':'Waiting for someone to accept')+' '+slaCell(i)+'</div>'+
+(i.st=='Assigned'?'<button class="big go" data-a="res" data-id="'+i.id+'">Mark resolved</button>':'<button class="big" data-a="acc" data-id="'+i.id+'">Accept task</button>')+'</div>'});return h}
+function vReport(){
+if(sent){var i=sent.i;return'<section class="card"><h2>'+(sent.dup?'Already reported':'Report sent')+'</h2><p>'+(sent.dup?'Someone reported this a moment ago, so yours was added to ticket #'+i.id+'.':'Ticket #'+i.id+' is with the nearest volunteer.')+' You took '+sent.secs+' seconds.</p><div class="tools"><button class="chip" data-a="again">Send another</button><button class="chip" data-a="go-command">See it on the command center</button></div></section>'}
+if(!scanZone){var h='<section class="card"><h2>Scan a zone poster</h2><p class="s">On the day, each zone has a printed QR code that opens this page with no login. Pick a zone to pretend you scanned its poster.</p><div class="chips">';
+ZONES.forEach(function(z){h+='<button class="chip" data-a="scan" data-z="'+z+'">'+z+'</button>'});return h+'</div></section>'}
+var h='<section class="card"><h2>You’re in '+scanZone+'</h2><p class="s">The zone was added automatically. What’s happening?</p><div class="chips">';
+TYPES.forEach(function(t){h+='<button class="chip" data-a="type" data-k="'+t[0]+'" aria-pressed="'+(selType==t[0])+'">'+t[0]+'</button>'});
+h+='</div><textarea id="note" placeholder="Add a short note (optional)" maxlength="140" aria-label="Note"></textarea><button class="big" data-a="send"'+(selType?'':' disabled')+'>Send report</button><p class="s" style="margin:12px 0 0"><button class="chip" data-a="again" style="font-size:13px;padding:6px 10px">Pick a different zone</button></p></section>';return h}
+function render(){document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-current',b.dataset.v==view)});
+$('#app').innerHTML=view=='report'?vReport():view=='volunteer'?vVol():vCommand()}
+function setView(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+if(v)return setView(v);
+var i=inc.filter(function(x){return x.id==b.dataset.id})[0];
+if(a=='scan'){scanZone=b.dataset.z;scanAt=Date.now();selType=null;render()}
+else if(a=='type'){var n=$('#note').value;selType=b.dataset.k;render();$('#note').value=n}
+else if(a=='send'){if(Date.now()-lastRep<8000)return toast('Please wait a few seconds before sending another report from this device.');
+lastRep=Date.now();var r=submit(scanZone,selType,$('#note').value.trim());r.secs=Math.round((Date.now()-scanAt)/1000);sent=r;render()}
+else if(a=='again'){sent=null;scanZone=null;selType=null;render()}
+else if(a=='go-command')setView('command');
+else if(a=='acc'&&i){i.st='Assigned';i.by='Volunteer V-12';i.at=Date.now();addLog('#'+i.id+' '+i.type.toLowerCase()+' at '+i.zone+' accepted by V-12 in '+fmt((i.at-i.t)/1000));render()}
+else if(a=='res'&&i){i.st='Resolved';i.rt=Date.now();addLog('#'+i.id+' resolved at '+i.zone);toast('Marked resolved. Nice work.');render()}
+else if(a=='fast'){SLA=SLA==300?30:300;toast('Critical alerts now escalate after '+(SLA==300?'5 minutes':'30 seconds'));render()}
+else if(a=='sim'){var z=ZONES[Math.floor(Math.random()*5)],t=TYPES[Math.floor(Math.random()*TYPES.length)][0];submit(z,t,'');render()}
+else if(a=='reset'){seed();render()}});
+setInterval(function(){inc.forEach(function(i){if(i.st=='Open'&&i.sev=='Critical'&&Date.now()-i.t>=SLA*1000){i.st='Escalated';addLog('#'+i.id+' '+i.type.toLowerCase()+' at '+i.zone+' unattended for '+fmt(SLA)+', escalated to the event head')}});
+if(view!='report')render()},1000);
+window.addEventListener('hashchange',function(){var v=location.hash.slice(1);if(/^(report|command|volunteer)$/.test(v)){view=v;render()}});
+seed();var h0=location.hash.slice(1);if(/^(report|command|volunteer)$/.test(h0))view=h0;render();
+</script></body></html>
